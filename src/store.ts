@@ -81,7 +81,10 @@ export const useStore = create<Store>()(
             typeof messages === 'function' ? messages(state.messages) : messages
         })),
       chatInputRef: { current: null },
-      selectedEndpoint: 'http://localhost:7777',
+      selectedEndpoint:
+        typeof window !== 'undefined' && window.location.hostname.includes('lifeoferic.xyz')
+          ? 'https://agno-api.lifeoferic.xyz'
+          : 'http://localhost:7777',
       setSelectedEndpoint: (selectedEndpoint) =>
         set(() => ({ selectedEndpoint })),
       authToken: '',
@@ -113,6 +116,11 @@ export const useStore = create<Store>()(
         selectedEndpoint: state.selectedEndpoint
       }),
       onRehydrateStorage: () => (state) => {
+        if (state && typeof window !== 'undefined' && window.location.hostname.includes('lifeoferic.xyz')) {
+          if (state.selectedEndpoint && state.selectedEndpoint.startsWith('http://agno-api')) {
+            state.selectedEndpoint = state.selectedEndpoint.replace('http://', 'https://');
+          }
+        }
         state?.setHydrated?.()
       }
     }
