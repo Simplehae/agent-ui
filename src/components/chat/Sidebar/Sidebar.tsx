@@ -217,11 +217,24 @@ const Sidebar = ({
     selectedModel,
     hydrated,
     isEndpointLoading,
-    mode
+    mode,
+    isMobileSidebarOpen,
+    setIsMobileSidebarOpen
   } = useStore()
   const [isMounted, setIsMounted] = useState(false)
   const [agentId] = useQueryState('agent')
   const [teamId] = useQueryState('team')
+
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     setIsMounted(true)
@@ -234,33 +247,57 @@ const Sidebar = ({
     focusChatInput()
   }
 
+  const sidebarWidth = isMobile
+    ? (isMobileSidebarOpen ? '16rem' : '0rem')
+    : (isCollapsed ? '2.5rem' : '16rem')
+
+  const isContentVisible = isMobile ? isMobileSidebarOpen : !isCollapsed
+  const opacityVal = isContentVisible ? 1 : 0
+  const xVal = isContentVisible ? 0 : -20
+  const pointerEvents = isContentVisible ? 'auto' : 'none'
+  const showToggleButton = !isMobile || isMobileSidebarOpen
+
   return (
     <motion.aside
-      className="relative flex h-screen shrink-0 grow-0 flex-col overflow-hidden px-2 py-3 font-dmmono"
-      initial={{ width: '16rem' }}
-      animate={{ width: isCollapsed ? '2.5rem' : '16rem' }}
+      className={`fixed md:relative flex h-screen shrink-0 grow-0 flex-col overflow-hidden py-3 font-dmmono bg-background md:bg-transparent z-50 md:z-auto ${
+        isMobile
+          ? isMobileSidebarOpen
+            ? 'px-2 border-r border-primary/10 shadow-2xl transition-all duration-300'
+            : 'px-0 border-none'
+          : 'px-2'
+      }`}
+      initial={{ width: isMobile ? '0rem' : '16rem' }}
+      animate={{ width: sidebarWidth }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
     >
-      <motion.button
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute right-2 top-2 z-10 p-1"
-        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        type="button"
-        whileTap={{ scale: 0.95 }}
-      >
-        <Icon
-          type="sheet"
-          size="xs"
-          className={`transform ${isCollapsed ? 'rotate-180' : 'rotate-0'}`}
-        />
-      </motion.button>
+      {showToggleButton && (
+        <motion.button
+          onClick={() => {
+            if (isMobile) {
+              setIsMobileSidebarOpen(false)
+            } else {
+              setIsCollapsed(!isCollapsed)
+            }
+          }}
+          className="absolute right-2 top-2 z-10 p-1 text-primary hover:text-primary/80"
+          aria-label={isMobile ? 'Close sidebar' : (isCollapsed ? 'Expand sidebar' : 'Collapse sidebar')}
+          type="button"
+          whileTap={{ scale: 0.95 }}
+        >
+          <Icon
+            type={isMobile ? 'x' : 'sheet'}
+            size="xs"
+            className={isMobile ? '' : `transform ${isCollapsed ? 'rotate-180' : 'rotate-0'}`}
+          />
+        </motion.button>
+      )}
       <motion.div
         className="w-60 space-y-5"
         initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: isCollapsed ? 0 : 1, x: isCollapsed ? -20 : 0 }}
+        animate={{ opacity: opacityVal, x: xVal }}
         transition={{ duration: 0.3, ease: 'easeInOut' }}
         style={{
-          pointerEvents: isCollapsed ? 'none' : 'auto'
+          pointerEvents
         }}
       >
         <SidebarHeader />
