@@ -114,13 +114,13 @@ const ChatBlankState = () => {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="text-3xl font-[600] tracking-tight"
+          className="text-2xl md:text-3xl font-[600] tracking-tight"
         >
-          <div className="flex items-center justify-center gap-x-2 whitespace-nowrap font-medium">
-            <span className="flex items-center font-[600]">
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 px-4 font-medium">
+            <span className="flex items-center font-[600] whitespace-nowrap">
               This is an open-source
             </span>
-            <span className="inline-flex translate-y-[10px] scale-125 items-center transition-transform duration-200 hover:rotate-6">
+            <span className="inline-flex translate-y-[2px] items-center transition-transform duration-200 hover:rotate-6">
               <Link
                 href={EXTERNAL_LINKS.agno}
                 target="_blank"
@@ -130,10 +130,10 @@ const ChatBlankState = () => {
                 <Icon type="agno-tag" size="default" />
               </Link>
             </span>
-            <span className="flex items-center font-[600]">
+            <span className="flex items-center font-[600] whitespace-nowrap">
               Agent UI, built with
             </span>
-            <span className="inline-flex translate-y-[5px] scale-125 items-center">
+            <span className="inline-flex translate-y-[2px] items-center">
               <div className="relative ml-2 h-[40px] w-[90px]">
                 {TECH_ICONS.map((icon) => (
                   <motion.div
